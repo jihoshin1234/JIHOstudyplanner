@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>POWER STUDY 🪐</title>
+    <style>
+        @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+        :root {
+            --mbdtf-red: #C60000; --mbdtf-gold: #FFD700;
+            --card-bg: rgba(20, 20, 20, 0.85); --text-main: #ffffff; --text-sub: #b3b3b3;
+            --theme-color: var(--mbdtf-red);
+        }
+        
+        body { 
+            font-family: 'Pretendard', sans-serif; color: var(--text-main); margin: 0; padding-bottom: 50px;
+            background-size: cover; background-position: center; background-attachment: fixed;
+            transition: background-image 0.5s ease-in-out;
+        }
+        body::before { content: ""; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6); z-index: -1; }
+
+        body.theme-mbdtf { background-image: url('https://m.media-amazon.com/images/I/71EYmWxcmdL._SL1400_.jpg'); }
+        body.theme-tlop { background-image: url('https://tse4.mm.bing.net/th/id/OIP.rIwW5MRZUU5Q2kf4ODj3bwHaHa?w=600&h=600&rs=1&pid=ImgDetMain&o=7&rm=3'); }
+
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; position: relative; z-index: 1; }
+
+        .screen { display: none; animation: fadeIn 0.3s ease; }
+        .screen.active { display: block; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 100; align-items: center; justify-content: center; backdrop-filter: blur(8px); }
+        .modal-content { background: var(--card-bg); width: 85%; max-width: 400px; border-radius: 20px; padding: 25px; border: 1px solid var(--theme-color); }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .theme-settings-btn { position: fixed; top: 20px; right: 20px; background: rgba(255,255,255,0.1); border: none; font-size: 1.2rem; padding: 10px; border-radius: 50%; cursor: pointer; z-index: 50; backdrop-filter: blur(5px); }
+        
+        /* 주간 계획 - 체크박스 스타일 */
+        .week-day-card { background: var(--card-bg); border-radius: 15px; padding: 18px; margin-bottom: 12px; border: 1px solid rgba(255,255,255,0.05); }
+        .week-day-title { font-weight: 800; color: var(--mbdtf-gold); margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 5px; display: flex; justify-content: space-between; }
+        
+        .todo-item { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+        .todo-checkbox { 
+            appearance: none; width: 18px; height: 18px; border: 2px solid var(--theme-color); border-radius: 4px; 
+            cursor: pointer; margin-top: 3px; flex-shrink: 0; position: relative;
+        }
+        .todo-checkbox:checked { background: var(--theme-color); }
+        .todo-checkbox:checked::after { content: "✔"; position: absolute; color: white; font-size: 12px; left: 2px; top: -1px; }
+        .todo-input { background: none; border: none; color: white; flex: 1; outline: none; font-size: 0.95rem; border-bottom: 1px solid transparent; }
+        .todo-input:focus { border-bottom: 1px solid rgba(255,255,255,0.2); }
+        .todo-input.done { text-decoration: line-through; color: var(--text-sub); }
+
+        .add-todo-btn { background: none; border: 1px dashed var(--text-sub); color: var(--text-sub); width: 100%; padding: 5px; border-radius: 5px; cursor: pointer; font-size: 0.8rem; }
+
+        /* 통계 및 타이머 UI */
+        .stats-tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+        .stat-tab-btn { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid var(--theme-color); background: none; color: white; cursor: pointer; font-weight: bold; }
+        .stat-tab-btn.active { background: var(--theme-color); }
+
+        .home-menu { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 80vh; gap: 20px; }
+        .home-title { font-size: 2.8rem; font-weight: 900; color: white; text-shadow: 0 0 15px var(--theme-color); text-align: center; }
+        .menu-btn { width: 100%; max-width: 300px; background: var(--card-bg); border: 1px solid rgba(255,255,255,0.1); padding: 20px; border-radius: 15px; color: white; font-size: 1.1rem; font-weight: bold; cursor: pointer; }
+
+        .timer-card { background: var(--card-bg); border-radius: 20px; padding: 25px; text-align: center; margin-bottom: 20px; }
+        .total-time { font-size: 3.8rem; font-weight: 900; color: var(--theme-color); margin: 10px 0; cursor: pointer; font-variant-numeric: tabular-nums; }
+        .subject-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .sub-item { background: rgba(255,255,255,0.05); padding: 15px; border-radius: 12px; cursor: pointer; border: 2px solid transparent; }
+        .sub-item.active { border-color: var(--theme-color); }
+
+        .stat-line { display: flex; flex-direction: column; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .stat-bar-container { width: 100%; background: rgba(255,255,255,0.05); height: 8px; border-radius: 4px; margin-top: 8px; overflow: hidden; }
+        .stat-bar-fill { background: var(--theme-color); height: 100%; width: 0%; transition: width 0.6s ease-out; }
+    </style>
+</head>
+<body class="theme-mbdtf">
+
+<button class="theme-settings-btn" onclick="openThemeModal()">🎨</button>
+
+<div class="container">
+    <div id="screen-home" class="screen active">
+        <div class="home-menu">
+            <div class="home-title">POWER STUDY 🪐</div>
+            <button class="menu-btn" onclick="goScreen('screen-weekly')">📅 WEEKLY PLAN</button>
+            <button class="menu-btn" onclick="goScreen('screen-daily')">🔥 DAILY LOG</button>
+            <button class="menu-btn" style="color:var(--mbdtf-gold)" onclick="openStats('today')">📊 STUDY STATS</button>
+        </div>
+    </div>
+
+    <div id="screen-weekly" class="screen">
+        <div class="header" style="display:flex; justify-content:space-between; margin-bottom:20px; align-items:center;">
+            <button onclick="goScreen('screen-home')" style="background:none; border:none; color:white; cursor:pointer;">← Home</button>
+            <span id="week-range" style="color:var(--mbdtf-gold); font-weight:bold;"></span>
+        </div>
+        <div id="week-list"></div>
+    </div>
+
+    <div id="screen-daily" class="screen">
+        <div class="header" style="display:flex; justify-content:space-between; margin-bottom:20px;">
+            <button onclick="goScreen('screen-home')" style="background:none; border:none; color:white; cursor:pointer;">← Home</button>
+            <input type="date" id="date-picker" onchange="changeDate(this.value)" style="background:none; border:none; color:var(--mbdtf-gold); font-weight:bold; outline:none;">
+        </div>
+        <div class="timer-card">
+            <div class="total-time" id="total-display" onclick="manualAdjust('total')">00:00:00</div>
+            <div class="subject-grid">
+                <div class="sub-item active" onclick="setSub('kor', this)"><span>국어</span><b id="t-kor" onclick="event.stopPropagation(); manualAdjust('kor')">00:00:00</b></div>
+                <div class="sub-item" onclick="setSub('math', this)"><span>수학</span><b id="t-math" onclick="event.stopPropagation(); manualAdjust('math')">00:00:00</b></div>
+                <div class="sub-item" onclick="setSub('eng', this)"><span>영어</span><b id="t-eng" onclick="event.stopPropagation(); manualAdjust('eng')">00:00:00</b></div>
+                <div class="sub-item" onclick="setSub('sci', this)"><span>과학</span><b id="t-sci" onclick="event.stopPropagation(); manualAdjust('sci')">00:00:00</b></div>
+                <div class="sub-item" onclick="setSub('soc', this)"><span>사회</span><b id="t-soc" onclick="event.stopPropagation(); manualAdjust('soc')">00:00:00</b></div>
+                <div class="sub-item" onclick="setSub('hist', this)"><span>한국사</span><b id="t-hist" onclick="event.stopPropagation(); manualAdjust('hist')">00:00:00</b></div>
+            </div>
+            <div style="margin-top:20px; display:flex; gap:10px;">
+                <button id="btn-start" onclick="startTimer()" style="flex:1; background:var(--theme-color); border:none; color:white; padding:18px; border-radius:12px; font-weight:bold; cursor:pointer;">START</button>
+                <button id="btn-stop" onclick="pauseTimer()" style="flex:1; background:#444; border:none; color:white; padding:18px; border-radius:12px; font-weight:bold; display:none; cursor:pointer;">PAUSE</button>
+            </div>
+        </div>
+        <div id="hourly-table" style="background:var(--card-bg); border-radius:15px; overflow:hidden;"></div>
+    </div>
+</div>
+
+<div id="stats-modal" class="modal" onclick="closeModal('stats-modal')">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <div class="stats-tabs">
+            <button id="tab-today" class="stat-tab-btn active" onclick="openStats('today')">오늘</button>
+            <button id="tab-weekly" class="stat-tab-btn" onclick="openStats('weekly')">일주일</button>
+        </div>
+        <div id="stats-body"></div>
+        <button onclick="closeModal('stats-modal')" style="width:100%; margin-top:20px; padding:15px; background:var(--theme-color); border:none; color:white; border-radius:12px; font-weight:bold;">닫기</button>
+    </div>
+</div>
+
+<div id="theme-modal" class="modal" onclick="closeModal('theme-modal')">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <h2 style="color:var(--mbdtf-gold); text-align:center;">🎨 테마 선택</h2>
+        <div style="padding:15px; background:rgba(255,255,255,0.05); border-radius:12px; margin-bottom:10px; cursor:pointer; text-align:center; font-weight:bold; color:#C60000" onclick="selectTheme('mbdtf')">MBDTF (Red)</div>
+        <div style="padding:15px; background:rgba(255,255,255,0.05); border-radius:12px; margin-bottom:10px; cursor:pointer; text-align:center; font-weight:bold; color:#f58b57" onclick="selectTheme('tlop')">Life Of Pablo (Orange)</div>
+    </div>
+</div>
+
+<script>
+    const STORAGE_KEY = 'mbdtf_final_v6';
+    let db = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+    let activeSub = 'kor';
+    let isRunning = false;
+    let lastTickTime = null;
+    let curDate = new Date().toLocaleDateString('sv-SE');
+    let currentTheme = localStorage.getItem('theme') || 'mbdtf';
+
+    function applyTheme(t) {
+        document.body.className = `theme-${t}`;
+        document.documentElement.style.setProperty('--theme-color', t === 'tlop' ? '#f58b57' : '#C60000');
+        localStorage.setItem('theme', t);
+    }
+    function selectTheme(t) { applyTheme(t); closeModal('theme-modal'); }
+    function openThemeModal() { document.getElementById('theme-modal').style.display = 'flex'; }
+
+    // --- 주간 계획 (체크박스 버전) ---
+    function getMonday(d) { d = new Date(d); const day = d.getDay(); const diff = d.getDate() - day + (day == 0 ? -6:1); return new Date(d.setDate(diff)).toLocaleDateString('sv-SE'); }
+    
+    function initWeekly() {
+        const monday = getMonday(new Date());
+        const list = document.getElementById('week-list'); list.innerHTML = '';
+        const days = ['월','화','수','목','금','토','일','이번 주 목표 🪐'];
+        
+        days.forEach((d, i) => {
+            const dayKey = `week_${monday}_${i}`;
+            const todos = db[dayKey] || [{txt: '', done: false}];
+            let todoHtml = todos.map((t, idx) => `
+                <div class="todo-item">
+                    <input type="checkbox" class="todo-checkbox" ${t.done?'checked':''} onchange="toggleTodo('${dayKey}', ${idx})">
+                    <input type="text" class="todo-input ${t.done?'done':''}" value="${t.txt}" placeholder="계획 입력..." onblur="updateTodo('${dayKey}', ${idx}, this.value)" onkeypress="if(event.keyCode==13) addTodo('${dayKey}')">
+                </div>
+            `).join('');
+
+            list.innerHTML += `
+                <div class="week-day-card">
+                    <div class="week-day-title">${d}</div>
+                    <div id="list-${dayKey}">${todoHtml}</div>
+                    <button class="add-todo-btn" onclick="addTodo('${dayKey}')">+ 추가</button>
+                </div>`;
+        });
+        document.getElementById('week-range').innerText = `${monday.split('-').slice(1).join('/')} 주간`;
+    }
+
+    function addTodo(key) {
+        if(!db[key]) db[key] = [];
+        db[key].push({txt: '', done: false});
+        save(); initWeekly();
+    }
+
+    function updateTodo(key, idx, val) {
+        db[key][idx].txt = val;
+        save();
+    }
+
+    function toggleTodo(key, idx) {
+        db[key][idx].done = !db[key][idx].done;
+        save(); initWeekly();
+    }
+
+    // --- 타이머 및 기타 로직 ---
+    function startTimer() { isRunning = true; lastTickTime = Date.now(); document.getElementById('btn-start').style.display = 'none'; document.getElementById('btn-stop').style.display = 'block'; tick(); }
+    function tick() {
+        if(!isRunning) return;
+        const delta = Math.floor((Date.now() - lastTickTime) / 1000);
+        if(delta >= 1) {
+            if(!db[curDate]) db[curDate] = { timers:{total:0,kor:0,math:0,eng:0,sci:0,soc:0,hist:0}, hourly:{} };
+            db[curDate].timers.total += delta; db[curDate].timers[activeSub] += delta;
+            lastTickTime = Date.now(); refreshTimerDisplay(); save();
+        }
+        setTimeout(tick, 1000);
+    }
+    function pauseTimer() { isRunning = false; document.getElementById('btn-start').style.display = 'block'; document.getElementById('btn-stop').style.display = 'none'; }
+    function format(s) { const h=Math.floor(s/3600).toString().padStart(2,'0'), m=Math.floor((s%3600)/60).toString().padStart(2,'0'), sc=(s%60).toString().padStart(2,'0'); return `${h}:${m}:${sc}`; }
+    function refreshTimerDisplay() { const t = db[curDate]?.timers || {total:0,kor:0,math:0,eng:0,sci:0,soc:0,hist:0}; document.getElementById('total-display').innerText = format(t.total); ['kor','math','eng','sci','soc','hist'].forEach(k => document.getElementById('t-'+k).innerText = format(t[k])); }
+    
+    function openStats(mode) {
+        document.querySelectorAll('.stat-tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(`tab-${mode}`).classList.add('active');
+        const subs = {kor:'국어', math:'수학', eng:'영어', sci:'과학', soc:'사회', hist:'한국사'};
+        let data = {total:0, kor:0, math:0, eng:0, sci:0, soc:0, hist:0};
+        if(mode === 'today') { data = db[curDate]?.timers || data; } 
+        else {
+            for(let i=0; i<7; i++) {
+                let d = new Date(); d.setDate(d.getDate()-i); let ds = d.toLocaleDateString('sv-SE');
+                if(db[ds]?.timers) { data.total += db[ds].timers.total; for(let k in subs) data[k] += db[ds].timers[k]; }
+            }
+        }
+        const max = Math.max(data.kor, data.math, data.eng, data.sci, data.soc, data.hist, 1);
+        let html = '';
+        for(let k in subs) {
+            const p = (data[k]/max)*100;
+            html += `<div class="stat-line"><div style="display:flex; justify-content:space-between; font-size:0.9rem;"><span>${subs[k]}</span><b>${format(data[k])}</b></div><div class="stat-bar-container"><div class="stat-bar-fill" style="width:${p}%"></div></div></div>`;
+        }
+        html += `<div style="margin-top:20px; text-align:right; font-weight:bold; font-size:1.1rem; color:var(--theme-color);">TOTAL: ${format(data.total)}</div>`;
+        document.getElementById('stats-body').innerHTML = html;
+        document.getElementById('stats-modal').style.display = 'flex';
+    }
+
+    function manualAdjust(k) {
+        const mins = prompt("수정할 분 입력 (+/-):", "0");
+        if(mins && !isNaN(mins)) {
+            if(!db[curDate]) db[curDate] = { timers:{total:0,kor:0,math:0,eng:0,sci:0,soc:0,hist:0}, hourly:{} };
+            const secs = parseInt(mins) * 60;
+            if(k === 'total') db[curDate].timers.total = Math.max(0, db[curDate].timers.total + secs);
+            else { db[curDate].timers[k] = Math.max(0, db[curDate].timers[k] + secs); db[curDate].timers.total = Math.max(0, db[curDate].timers.total + secs); }
+            refreshTimerDisplay(); save();
+        }
+    }
+
+    function renderHours() {
+        const table = document.getElementById('hourly-table'); table.innerHTML = '';
+        for(let i=0; i<24; i++) {
+            let h = (i+5)%24;
+            table.innerHTML += `<div style="display:flex; border-bottom:1px solid rgba(255,255,255,0.05);"><div style="width:50px; font-size:11px; color:var(--text-sub); padding:10px; border-right:1px solid rgba(255,255,255,0.05);">${String(h).padStart(2,'0')}:00</div><div contenteditable="true" onblur="saveDaily()" id="h-${h}" style="flex:1; padding:10px; outline:none; font-size:14px;"></div></div>`;
+        }
+    }
+
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+    function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }
+    function goScreen(id) { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); document.getElementById(id).classList.add('active'); if(id === 'screen-weekly') initWeekly(); window.scrollTo(0,0); }
+    function changeDate(d) { curDate = d; loadDaily(); }
+    function loadDaily() { document.getElementById('date-picker').value = curDate; refreshTimerDisplay(); for(let i=0; i<24; i++) document.getElementById(`h-${i}`).innerHTML = db[curDate]?.hourly?.[i] || ''; }
+    function saveDaily() {
+        if(!db[curDate]) db[curDate] = { timers:{total:0,kor:0,math:0,eng:0,sci:0,soc:0,hist:0}, hourly:{} };
+        for(let i=0; i<24; i++) db[curDate].hourly[i] = document.getElementById(`h-${i}`).innerHTML;
+        save();
+    }
+    function setSub(k, el) { activeSub = k; document.querySelectorAll('.sub-item').forEach(i=>i.classList.remove('active')); el.classList.add('active'); }
+
+    window.onload = () => { applyTheme(currentTheme); renderHours(); loadDaily(); };
+</script>
+</body>
+</html>
